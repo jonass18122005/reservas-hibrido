@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reservas Híbrido · Supabase + Firestore</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🍽️ Sistema de Reservas</h1>
+    <div id="sesion" class="hidden">
+      <span id="quien"></span>
+      <button id="btnSalir" class="sec">Salir</button>
+    </div>
+  </header>
+
+  <div id="msg" class="msg hidden"></div>
+
+  <!-- AUTENTICACIÓN -->
+  <section id="vistaAuth" class="card narrow">
+    <div class="tabs">
+      <button class="tab activo" data-auth="login">Iniciar sesión</button>
+      <button class="tab" data-auth="registro">Registrarme</button>
+    </div>
+    <form id="formLogin">
+      <label>Correo <input type="email" id="lEmail" required></label>
+      <label>Contraseña <input type="password" id="lPass" required></label>
+      <button type="submit">Entrar</button>
+    </form>
+    <form id="formRegistro" class="hidden">
+      <label>Nombre <input type="text" id="rNombre" required></label>
+      <label>Correo <input type="email" id="rEmail" required></label>
+      <label>Contraseña (mín. 6) <input type="password" id="rPass" minlength="6" required></label>
+      <button type="submit">Crear cuenta</button>
+    </form>
+  </section>
+
+  <!-- APP -->
+  <main id="vistaApp" class="hidden">
+    <nav class="tabs">
+      <button class="tab activo" data-vista="reservas">Reservas</button>
+      <button class="tab" data-vista="perfil">Mi perfil</button>
+      <button class="tab hidden" id="tabAdmin" data-vista="admin">Admin: mesas</button>
+    </nav>
+
+    <!-- RESERVAS -->
+    <section id="v-reservas">
+      <div class="card">
+        <h2 id="tituloForm">Nueva reserva</h2>
+        <form id="formReserva" class="grid">
+          <label>Mesa <select id="resMesa" required></select></label>
+          <label>Fecha y hora <input type="datetime-local" id="resFecha" required></label>
+          <label>Personas <input type="number" id="resPersonas" min="1" value="2" required></label>
+          <label>Método de pago
+            <select id="resMetodo"><option>tarjeta</option><option>efectivo</option><option>transferencia</option></select>
+          </label>
+          <label>Anticipo ($) <input type="number" id="resMonto" min="0" value="50"></label>
+          <div class="acciones">
+            <button type="submit" id="btnGuardarRes">Reservar</button>
+            <button type="button" id="btnCancelarEdicion" class="sec hidden">Cancelar edición</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Reservas</h2>
+        <div class="tabla-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Cliente</th><th>Mesa</th><th>Fecha</th><th>Pers.</th><th>Estado</th><th>Pago</th><th>Reseña (Firestore)</th><th></th></tr></thead>
+            <tbody id="listaReservas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="v-perfil" class="hidden">
+      <div class="card">
+        <h2>Mi perfil</h2>
+        <p class="nota">Nombre → <b>PostgreSQL</b> · Preferencias → <b>Firestore</b></p>
+        <form id="formPerfil" class="grid">
+          <label>Nombre <input type="text" id="pNombre" required></label>
+          <label>Correo <input type="text" id="pEmail" disabled></label>
+          <label>Alergias (separadas por coma) <input type="text" id="pAlergias"></label>
+          <label>Mesa favorita (número) <input type="number" id="pMesaFav" min="1"></label>
+          <label>Zona preferida
+            <select id="pZona"><option>interior</option><option>terraza</option><option>salon privado</option></select>
+          </label>
+          <div class="acciones"><button type="submit">Guardar perfil</button></div>
+        </form>
+        <button id="btnEliminarCuenta" class="peligro">Eliminar mi cuenta (ambas bases)</button>
+      </div>
+      <div class="card">
+        <h2>Notificaciones <small>(arreglo anidado en Firestore)</small></h2>
+        <ul id="listaNotif"></ul>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="v-admin" class="hidden">
+      <div class="card">
+        <h2>Gestión de mesas</h2>
+        <form id="formMesa" class="grid">
+          <label>Número <input type="number" id="mNumero" min="1" required></label>
+          <label>Capacidad <input type="number" id="mCapacidad" min="1" required></label>
+          <label>Zona
+            <select id="mZona"><option>interior</option><option>terraza</option><option>salon privado</option></select>
+          </label>
+          <div class="acciones"><button type="submit">Agregar mesa</button></div>
+        </form>
+        <table><thead><tr><th>Mesa</th><th>Capacidad</th><th>Zona</th><th></th></tr></thead><tbody id="listaMesas"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>

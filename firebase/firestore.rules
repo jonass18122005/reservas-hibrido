@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Los clientes (navegador) NO acceden directamente a Firestore.
+    // Solo la API (Firebase Admin SDK, credenciales de servicio) lee y escribe,
+    // después de validar el token de Supabase y el rol del usuario.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
