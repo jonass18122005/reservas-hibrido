@@ -3,72 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reservas Híbrido · Supabase + Firestore</title>
+  <title>URBAN TABLE · Reservas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>🍽️ Sistema de Reservas</h1>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">UT</span>
+      <div><h1>URBAN TABLE</h1><p>Street kitchen · Reservas</p></div>
+    </div>
     <div id="sesion" class="hidden">
-      <span id="quien"></span>
-      <button id="btnSalir" class="sec">Salir</button>
+      <span id="quien" class="chip"></span>
+      <button id="btnSalir" class="btn ghost mini" type="button">Salir</button>
     </div>
   </header>
 
-  <div id="msg" class="msg hidden"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
 
-  <!-- AUTENTICACIÓN -->
-  <section id="vistaAuth" class="card narrow">
-    <div class="tabs">
-      <button class="tab activo" data-auth="login">Iniciar sesión</button>
-      <button class="tab" data-auth="registro">Registrarme</button>
+  <!-- ================= AUTENTICACIÓN ================= -->
+  <section id="vistaAuth" class="auth">
+    <div class="hero">
+      <p class="kicker">Comida callejera · Mesa propia</p>
+      <h2>Reserva tu mesa.<br><span class="hl">Sin vueltas.</span></h2>
+      <p class="sub">Elige tu mesa, tu hora y llega directo a comer. Cuéntanos qué tal estuvo y ayúdanos a subir el nivel.</p>
     </div>
-    <form id="formLogin">
-      <label>Correo <input type="email" id="lEmail" required></label>
-      <label>Contraseña <input type="password" id="lPass" required></label>
-      <button type="submit">Entrar</button>
-    </form>
-    <form id="formRegistro" class="hidden">
-      <label>Nombre <input type="text" id="rNombre" required></label>
-      <label>Correo <input type="email" id="rEmail" required></label>
-      <label>Contraseña (mín. 6) <input type="password" id="rPass" minlength="6" required></label>
-      <button type="submit">Crear cuenta</button>
-    </form>
+    <div class="card auth-card">
+      <div class="tabs">
+        <button class="tab activo" type="button" data-auth="login">Entrar</button>
+        <button class="tab" type="button" data-auth="registro">Unirme</button>
+      </div>
+      <form id="formLogin" autocomplete="on" novalidate>
+        <label>Correo <input type="email" id="lEmail" autocomplete="username" placeholder="tu@correo.com" required></label>
+        <label>Contraseña <input type="password" id="lPass" autocomplete="current-password" placeholder="••••••" required></label>
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+      <form id="formRegistro" class="hidden" autocomplete="off" novalidate>
+        <label>Nombre <input type="text" id="rNombre" maxlength="60" autocomplete="off" placeholder="Tu nombre" required></label>
+        <label>Correo <input type="email" id="rEmail" autocomplete="off" placeholder="tu@correo.com" required></label>
+        <label>Contraseña (mín. 6) <input type="password" id="rPass" minlength="6" autocomplete="new-password" placeholder="••••••" required></label>
+        <button class="btn" type="submit">Crear cuenta</button>
+      </form>
+    </div>
   </section>
 
-  <!-- APP -->
+  <!-- ================= APP ================= -->
   <main id="vistaApp" class="hidden">
-    <nav class="tabs">
-      <button class="tab activo" data-vista="reservas">Reservas</button>
-      <button class="tab" data-vista="perfil">Mi perfil</button>
-      <button class="tab hidden" id="tabAdmin" data-vista="admin">Admin: mesas</button>
-    </nav>
+    <nav id="nav" class="tabs"></nav>
 
-    <!-- RESERVAS -->
-    <section id="v-reservas">
+    <!-- CLIENTE: mis reservas -->
+    <section id="v-reservas" class="hidden">
       <div class="card">
-        <h2 id="tituloForm">Nueva reserva</h2>
-        <form id="formReserva" class="grid">
+        <h2 class="titulo">Nueva reserva</h2>
+        <form id="formReserva" class="grid" autocomplete="off">
           <label>Mesa <select id="resMesa" required></select></label>
-          <label>Fecha y hora <input type="datetime-local" id="resFecha" required></label>
-          <label>Personas <input type="number" id="resPersonas" min="1" value="2" required></label>
+          <label>Fecha y hora <input type="datetime-local" id="resFecha" autocomplete="off" required></label>
+          <label>Personas <input type="number" id="resPersonas" min="1" value="2" autocomplete="off" required></label>
           <label>Método de pago
             <select id="resMetodo"><option>tarjeta</option><option>efectivo</option><option>transferencia</option></select>
           </label>
-          <label>Anticipo ($) <input type="number" id="resMonto" min="0" value="50"></label>
-          <div class="acciones">
-            <button type="submit" id="btnGuardarRes">Reservar</button>
-            <button type="button" id="btnCancelarEdicion" class="sec hidden">Cancelar edición</button>
-          </div>
+          <label>Anticipo ($) <input type="number" id="resMonto" min="0" value="50" autocomplete="off"></label>
+          <div class="acciones"><button class="btn" type="submit">Reservar</button></div>
         </form>
       </div>
+      <h2 class="titulo sec">Mis reservas</h2>
+      <div id="listaReservas" class="cards"></div>
+    </section>
+
+    <!-- ADMIN: reservas de clientes -->
+    <section id="v-admin-reservas" class="hidden">
+      <h2 class="titulo">Reservas de clientes</h2>
+      <div id="stats" class="stats"></div>
+      <div id="filtros" class="filtros">
+        <button class="chipbtn activo" type="button" data-act="filtro" data-filtro="todas">Todas</button>
+        <button class="chipbtn" type="button" data-act="filtro" data-filtro="pendiente">Pendientes</button>
+        <button class="chipbtn" type="button" data-act="filtro" data-filtro="confirmada">Confirmadas</button>
+        <button class="chipbtn" type="button" data-act="filtro" data-filtro="cancelada">Canceladas</button>
+      </div>
+      <div id="listaAdminReservas" class="cards"></div>
+    </section>
+
+    <!-- ADMIN: reseñas -->
+    <section id="v-admin-resenas" class="hidden">
+      <h2 class="titulo">Reseñas de clientes</h2>
+      <div id="statsResenas" class="stats"></div>
+      <div id="listaAdminResenas" class="cards"></div>
+    </section>
+
+    <!-- ADMIN: mesas -->
+    <section id="v-mesas" class="hidden">
       <div class="card">
-        <h2>Reservas</h2>
+        <h2 class="titulo">Mesas</h2>
+        <form id="formMesa" class="grid" autocomplete="off">
+          <label>Número <input type="number" id="mNumero" min="1" required></label>
+          <label>Capacidad <input type="number" id="mCapacidad" min="1" required></label>
+          <label>Zona
+            <select id="mZona"><option>interior</option><option>terraza</option><option>salon privado</option></select>
+          </label>
+          <div class="acciones"><button class="btn" type="submit">Agregar mesa</button></div>
+        </form>
         <div class="tabla-wrap">
-          <table>
-            <thead><tr><th>#</th><th>Cliente</th><th>Mesa</th><th>Fecha</th><th>Pers.</th><th>Estado</th><th>Pago</th><th>Reseña (Firestore)</th><th></th></tr></thead>
-            <tbody id="listaReservas"></tbody>
-          </table>
+          <table><thead><tr><th>Mesa</th><th>Capacidad</th><th>Zona</th><th></th></tr></thead><tbody id="listaMesas"></tbody></table>
         </div>
       </div>
     </section>
@@ -76,42 +113,76 @@
     <!-- PERFIL -->
     <section id="v-perfil" class="hidden">
       <div class="card">
-        <h2>Mi perfil</h2>
-        <p class="nota">Nombre → <b>PostgreSQL</b> · Preferencias → <b>Firestore</b></p>
-        <form id="formPerfil" class="grid">
-          <label>Nombre <input type="text" id="pNombre" required></label>
+        <h2 class="titulo">Mi perfil</h2>
+        <form id="formPerfil" class="grid" autocomplete="off">
+          <label>Nombre <input type="text" id="pNombre" maxlength="60" required></label>
           <label>Correo <input type="text" id="pEmail" disabled></label>
-          <label>Alergias (separadas por coma) <input type="text" id="pAlergias"></label>
+          <label>Alergias (separadas por coma) <input type="text" id="pAlergias" placeholder="nueces, mariscos"></label>
           <label>Mesa favorita (número) <input type="number" id="pMesaFav" min="1"></label>
           <label>Zona preferida
             <select id="pZona"><option>interior</option><option>terraza</option><option>salon privado</option></select>
           </label>
-          <div class="acciones"><button type="submit">Guardar perfil</button></div>
+          <div class="acciones"><button class="btn" type="submit">Guardar perfil</button></div>
         </form>
-        <button id="btnEliminarCuenta" class="peligro">Eliminar mi cuenta (ambas bases)</button>
+        <button id="btnEliminarCuenta" class="btn danger" type="button">Eliminar mi cuenta</button>
       </div>
       <div class="card">
-        <h2>Notificaciones <small>(arreglo anidado en Firestore)</small></h2>
-        <ul id="listaNotif"></ul>
-      </div>
-    </section>
-
-    <!-- ADMIN -->
-    <section id="v-admin" class="hidden">
-      <div class="card">
-        <h2>Gestión de mesas</h2>
-        <form id="formMesa" class="grid">
-          <label>Número <input type="number" id="mNumero" min="1" required></label>
-          <label>Capacidad <input type="number" id="mCapacidad" min="1" required></label>
-          <label>Zona
-            <select id="mZona"><option>interior</option><option>terraza</option><option>salon privado</option></select>
-          </label>
-          <div class="acciones"><button type="submit">Agregar mesa</button></div>
-        </form>
-        <table><thead><tr><th>Mesa</th><th>Capacidad</th><th>Zona</th><th></th></tr></thead><tbody id="listaMesas"></tbody></table>
+        <h2 class="titulo">Notificaciones</h2>
+        <ul id="listaNotif" class="notifs"></ul>
       </div>
     </section>
   </main>
+
+  <!-- ================= MODAL: editar reserva ================= -->
+  <div id="modalReserva" class="modal" aria-hidden="true">
+    <div class="modal-box card">
+      <h2 class="titulo">Editar reserva <span id="eNum"></span></h2>
+      <form id="formEditar" class="grid" autocomplete="off">
+        <label>Mesa <select id="eMesa" required></select></label>
+        <label>Fecha y hora <input type="datetime-local" id="eFecha" autocomplete="off" required></label>
+        <label>Personas <input type="number" id="ePersonas" min="1" autocomplete="off" required></label>
+        <div class="acciones">
+          <button class="btn" type="submit">Guardar cambios</button>
+          <button class="btn ghost" type="button" data-cerrar>Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: reseña ================= -->
+  <div id="modalResena" class="modal" aria-hidden="true">
+    <div class="modal-box card">
+      <h2 class="titulo" id="rTitulo">Deja tu reseña</h2>
+      <p class="muted" id="rSub"></p>
+      <form id="formResena" autocomplete="off">
+        <label>Calificación
+          <div id="estrellas" class="estrellas">
+            <button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button>
+          </div>
+        </label>
+        <div id="bloqueTags">
+          <label>¿Qué te gustó?</label>
+          <div id="chipsTags" class="chips">
+            <button type="button" class="chipbtn" data-tag="Sabroso">Sabroso</button>
+            <button type="button" class="chipbtn" data-tag="Rápido">Rápido</button>
+            <button type="button" class="chipbtn" data-tag="Buen ambiente">Buen ambiente</button>
+            <button type="button" class="chipbtn" data-tag="Buen servicio">Buen servicio</button>
+            <button type="button" class="chipbtn" data-tag="Precio justo">Precio justo</button>
+            <button type="button" class="chipbtn" data-tag="Limpio">Limpio</button>
+          </div>
+        </div>
+        <label><span id="rLabelComentario">Comentario</span>
+          <textarea id="rComentario" rows="4" maxlength="400" placeholder="Cuéntanos cómo te fue..."></textarea>
+        </label>
+        <div class="acciones">
+          <button class="btn" type="submit">Publicar reseña</button>
+          <button class="btn ghost" type="button" data-cerrar>Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="foot">URBAN TABLE · Hecho en la calle, servido en tu mesa</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>

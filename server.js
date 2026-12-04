@@ -35,6 +35,7 @@ app.use(cors());
 app.use(express.json());
 
 // ---------- Utilidades ----------
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const h = (fn) => (req, res) =>
   fn(req, res).catch((e) => {
     console.error(e);
@@ -78,9 +79,14 @@ app.get('/api/config', (req, res) =>
 
 // CREATE: registra en Supabase Auth + tabla usuarios (SQL) + documento en Firestore
 app.post('/api/registro', h(async (req, res) => {
-  const { nombre, email, password } = req.body;
-  if (!nombre || !email || !password || password.length < 6)
-    return res.status(400).json({ error: 'Nombre, email y contraseña (mín. 6) son obligatorios' });
+  const nombre = String(req.body.nombre || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  if (!nombre || !email || password.length < 6)
+    return res.status(400).json({ error: 'Nombre, correo y contraseña (mín. 6 caracteres) son obligatorios' });
+  if (nombre.length > 60) return res.status(400).json({ error: 'El nombre es demasiado largo' });
+  if (!EMAIL_RE.test(email))
+    return res.status(400).json({ error: 'Correo no válido. Debe verse así: nombre@correo.com' });
 
   const { data, error } = await supabase.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) return res.status(400).json({ error: error.message });
@@ -262,6 +268,32 @@ app.delete('/api/reservas/:id', auth, h(async (req, res) => {
 // =====================================================================
 //  RESEÑAS (NoSQL, documentos anidados) ligadas por usuario_id y reserva_id
 // =====================================================================
+// Admin: todas las reseñas (Firestore) con datos del cliente y la reserva (SQL)
+app.get('/api/resenas', auth, soloAdmin, h(async (req, res) => {
+  const snap = await db.collection('resenas').get();
+  const lista = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const uids = [...new Set(lista.map((r) => r.usuario_id))];
+  const rids = [...new Set(lista.map((r) => r.reserva_id))];
+  const { data: us } = uids.length ? await supabase.from('usuarios').select('id,nombre,email').in('id', uids) : { data: [] };
+  const { data: rs } = rids.length ? await supabase.from('reservas').select('id,fecha_hora,mesas(numero)').in('id', rids) : { data: [] };
+  const mu = Object.fromEntries((us || []).map((u) => [u.id, u]));
+  const mr = Object.fromEntries((rs || []).map((r) => [r.id, r]));
+  const salida = lista.map((r) => ({
+    id: r.id,
+    usuario_id: r.usuario_id,
+    usuario_nombre: mu[r.usuario_id] ? mu[r.usuario_id].nombre : 'Usuario eliminado',
+    usuario_email: mu[r.usuario_id] ? mu[r.usuario_id].email : '',
+    reserva_id: r.reserva_id,
+    mesa_numero: mr[r.reserva_id] && mr[r.reserva_id].mesas ? mr[r.reserva_id].mesas.numero : null,
+    fecha_hora: mr[r.reserva_id] ? mr[r.reserva_id].fecha_hora : null,
+    calificacion: r.calificacion,
+    etiquetas: r.etiquetas || [],
+    comentarios: r.comentarios || [],
+    _t: r.creado_en && r.creado_en.toMillis ? r.creado_en.toMillis() : 0,
+  })).sort((a, b) => b._t - a._t).map(({ _t, ...x }) => x);
+  res.json(salida);
+}));
+
 app.post('/api/resenas', auth, h(async (req, res) => {
   const { reserva_id, calificacion, comentario, etiquetas } = req.body;
   const r = await reservaPermitida(req, reserva_id);
